@@ -9,11 +9,21 @@ import {
 import "../assets/AddFriend.css";
 import { getCheckUser } from "../util";
 
+interface FriendRequest {
+  id: number;
+  from_user_id: number;
+  fromUser: {
+    avatar: string;
+    name: string;
+  };
+  mutualFriends: number;
+}
+
 const AddFriend: React.FC = () => {
   const dispatch = useDispatch();
   const currentUser = getCheckUser;
   const friendRequests = useSelector(
-    (state: RootState) => state.users.friendRequests
+    (state: RootState) => state.users.friendRequests as FriendRequest[]
   );
 
   useEffect(() => {
@@ -43,7 +53,7 @@ const AddFriend: React.FC = () => {
         </a>
       </div>
       <div className="requests-container">
-        {friendRequests.map((request: any) => (
+        {friendRequests.map((request: FriendRequest) => (
           <div className="request" key={request.id}>
             <img src={request.fromUser.avatar} alt={request.fromUser.name} />
             <div className="info">

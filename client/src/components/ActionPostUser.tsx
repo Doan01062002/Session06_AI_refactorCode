@@ -5,15 +5,20 @@ import { Post } from "../interfaces/page";
 import { getCheckUser } from "../util";
 import { renderPost, deletePost } from "../services/posts.service";
 
+interface PostItem extends Post {
+  checked: boolean;
+}
+
 export default function ActionPostUser() {
   const [showPostManager, setShowPostManager] = useState(false);
   const [selectAll, setSelectAll] = useState(false);
 
-  const reversedPosts = useSelector((state: any) => state.post.post || []);
+  // Định nghĩa kiểu cho state
+  const reversedPosts = useSelector((state: { post: { post: Post[] } }) => state.post.post || []);
   const filterPostUser = reversedPosts.filter(
     (item: Post) => item.user_id === getCheckUser.id
   );
-  const posts = [...filterPostUser].reverse().map((post) => ({
+  const posts: PostItem[] = [...filterPostUser].reverse().map((post) => ({
     ...post,
     checked: false,
   }));
@@ -23,28 +28,28 @@ export default function ActionPostUser() {
     dispatch(renderPost());
   }, [dispatch]);
 
-  const [postItems, setPostItems] = useState(posts);
+  const [postItems, setPostItems] = useState<PostItem[]>(posts);
 
-  // Only update postItems when posts change
+  // Chỉ cập nhật postItems khi posts thay đổi
   useEffect(() => {
     setPostItems(posts);
-  }, [reversedPosts]);
+  }, [posts]);
 
   const togglePostManager = () => {
-    setShowPostManager(!showPostManager);
+    setShowPostManager((prev: boolean) => !prev);
   };
 
   const handleSelectAll = () => {
     const newCheckedState = !selectAll;
     setSelectAll(newCheckedState);
-    setPostItems(
-      postItems.map((item) => ({ ...item, checked: newCheckedState }))
+    setPostItems((prevItems: PostItem[]) =>
+      prevItems.map((item: PostItem) => ({ ...item, checked: newCheckedState }))
     );
   };
 
   const handleCheckboxChange = (id: number) => {
-    setPostItems(
-      postItems.map((item) =>
+    setPostItems((prevItems: PostItem[]) =>
+      prevItems.map((item: PostItem) =>
         item.id === id ? { ...item, checked: !item.checked } : item
       )
     );
@@ -52,14 +57,14 @@ export default function ActionPostUser() {
 
   const handleDeleteSelected = () => {
     const selectedPostIds = postItems
-      .filter((item) => item.checked)
-      .map((item) => item.id);
+      .filter((item: PostItem) => item.checked)
+      .map((item: PostItem) => item.id);
 
-    selectedPostIds.forEach((postId) => {
+    selectedPostIds.forEach((postId: number) => {
       dispatch(deletePost(postId));
     });
 
-    setPostItems(postItems.filter((item) => !item.checked));
+    setPostItems((prevItems: PostItem[]) => prevItems.filter((item: PostItem) => !item.checked));
     setSelectAll(false);
   };
 
